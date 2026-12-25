@@ -1,0 +1,9 @@
+{
+  "name": "klondike",
+  "private": true,
+  "description": "Play Klondike solitaire with fair advice at your side, or watch it play deal after deal. It never peeks at the face-down cards.",
+  "scripts": {
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
+  }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klondike</title>
+    <meta name="description" content="Play Klondike solitaire with fair advice at your side, or watch it play deal after deal. It never peeks at the face-down cards." />
+    <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.4/playset.css" />
+    <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
+    <link rel="stylesheet" href="styles.css?v=34be8265" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <a class="ps-home egg" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings" title="All Hatchlings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8c4.4 0 7.8 6.3 7.8 11.6a7.8 7.8 0 0 1-15.6 0C4.2 8.1 7.6 1.8 12 1.8z" /><path d="M4.4 11.8l3.4 2.7 2.7-3.3 3 3.3 2.7-3.3 3.4 2.6" /></svg>
+        </a>
+        <h1>Klondike</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Klondike</h2>
+            <p>The solitaire most people just call Solitaire. Move all 52 cards home, a pile for each suit, from the ace up to the king.</p>
+            <h3>Moving cards</h3>
+            <ul>
+              <li>A card can go onto one that's one higher in the other color: a red 6 onto a black 7. The cards on top of it come along.</li>
+              <li>When a face-down card is uncovered, it turns over.</li>
+              <li>Only a king can go to an empty column.</li>
+              <li>Tap the stock to turn cards. The top one can be played. When the stock runs out, tap it again to start over, as often as you like.</li>
+              <li>Drag a card, or tap it and then tap where it goes. Tap it twice to send it to the best place it can go.</li>
+            </ul>
+            <h3>The advice</h3>
+            <ul>
+              <li>The blue button makes the best move it can find. It never looks at face-down cards. It deals the ones you haven't seen at random, plays each choice out many times, and picks the one that wins the most.</li>
+              <li>So it's good odds, not a promise. Even perfect play loses plenty of deals.</li>
+              <li><b>Auto</b> keeps playing.</li>
+            </ul>
+            <h3>Tips</h3>
+            <ul>
+              <li>Uncovering face-down cards matters most, above all in the longest columns.</li>
+              <li>Don't empty a column until you have a king to put there.</li>
+              <li>Don't hurry cards home if another card could still use them.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <p class="ps-turn" id="status" aria-live="polite"></p>
+          <div class="table"><div class="board" id="board" role="group" aria-label="The cards"></div></div>
+          <p class="ps-hint ps-hint--board" id="hint"></p>
+        </div>
+        <div class="ps-pane side">
+          <div class="ps-row" id="doing">
+            <button type="button" class="ps-btn--primary" id="best"></button>
+            <button type="button" id="auto" title="Keep making the best move"></button>
+          </div>
+          <div class="ps-row tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="restart">Start over</button>
+            <button type="button" id="new">New deal</button>
+          </div>
+          <div class="ps-segmented ps-segmented--block" id="draw" role="group" aria-label="How many cards to turn at a time">
+            <button type="button" data-draw="1">Turn 1 card</button>
+            <button type="button" data-draw="3">Turn 3 cards</button>
+          </div>
+          <div class="ps-options">
+            <label>Only deals that can be won <span class="ps-switch"><input type="checkbox" id="fair" /></span></label>
+            <label>Auto deals another <span class="ps-switch"><input type="checkbox" id="again" /></span></label>
+            <div class="number-row">
+              <label for="number">Deal number</label>
+              <input type="number" id="number" min="1" max="9999999" inputmode="numeric" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ps-container app-foot">
+        <section class="built-with" aria-labelledby="built-with">
+          <h2 id="built-with">Built with</h2>
+          <div class="plugs">
+            <a class="plug" href="https://bracketdash.github.io/playset/">
+              <img src="https://bracketdash.github.io/hatchlings/images/playset.svg" alt="" width="56" height="56" loading="lazy" />
+              <span><b>Playset</b> The UI kit this game wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+            </a>
+          </div>
+        </section>
+        <footer class="ps-footer">
+          <p>This is open source. <a href="https://github.com/bracketdash/klondike">See it on GitHub</a></p>
+        </footer>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.4/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.4/plugins/utils/playset-utils.js"></script>
+    <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
+    <script src="klondike.js?v=3ef763c0"></script>
+    <script src="app.js?v=c1222180"></script>
+  </body>
+</html>
