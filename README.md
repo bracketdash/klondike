@@ -4,7 +4,7 @@ The solitaire most people just call Solitaire, with fair advice at your side. It
 
 1. Go here: https://bracketdash.github.io/klondike/
 2. Drag a card, or tap it and then where it goes. Tap it twice to send it to the best place it can go. Tap the stock to turn cards. Cards go home by themselves once nothing else could need them, and all the rest do once every card is face up.
-3. The blue button makes the best move it can find, which is also marked on the cards. The line under them says how often it won when it tried playing on from there.
+3. The blue button makes the best move it can find, which is also marked on the cards. The line under them says how often it won when it tried playing on from there. Turn off **Show hints** to play without any advice.
 4. Tap **Auto** to watch it play. The arrow at the top right makes it go faster. Turn on **Auto deals another** and it keeps going, and keeps count of how many it has won.
 5. Turn 1 card at a time, or 3 for a harder game.
 6. **Only deals that can be won** skips deals where it can't find a way to win even with every card face up. Deals have numbers: type one into **Deal number** to play it again or give it to a friend.

@@ -29,6 +29,7 @@
   const saved = Playset.store.read(STORAGE_KEY) || {};
   let fair = saved.fair !== false;   // only deals that can be won
   let again = saved.again === true;  // Auto deals another when this one's over
+  let hints = saved.hints !== false; // show the best move
   let game = normalize(saved.game) || newGame(randomNumber(1), 1);
   let history = Playset.store.history(400, saved.history, normalize);
   let picked = null;                 // { from, n }
@@ -39,7 +40,7 @@
   let tally = { won: 0, played: 0 }; // Auto's games since the page opened
 
   function save() {
-    Playset.store.write(STORAGE_KEY, { game, history: history.list, fair, again }, { shrink: () => history.halve() });
+    Playset.store.write(STORAGE_KEY, { game, history: history.list, fair, again, hints }, { shrink: () => history.halve() });
   }
 
   /* ---------- the advice ---------- */
@@ -223,7 +224,7 @@
     const wasBack = CARDS.map((el) => el.classList.contains("back"));
     if (flights || dealt) stopMoving();
     layout(state);
-    const showing = plan && plan.length && !picked && !auto?.on ? plan[0] : null;
+    const showing = hints && plan && plan.length && !picked && !auto?.on ? plan[0] : null;
     CARDS.forEach((el, c) => {
       const w = where[c];
       el.hidden = !!w.buried;
@@ -311,14 +312,16 @@
   }
 
   function renderText() {
-    const s = game.now, done = K.won(s), move = plan && plan[0], stuck = !done && plan && !plan.length;
+    const s = game.now, done = K.won(s), move = plan && plan[0], stuck = !done && plan && !plan.length, quiet = !hints && !auto?.on;
     $("status").setAttribute("aria-live", auto?.on ? "off" : "polite");
     $("status").textContent = done ? `Won in ${game.moves} moves!` : `Deal ${game.number}${auto?.on && tally.played ? ` · Auto won ${tally.won} of ${tally.played}` : ""}`;
     const chance = odds && `It won ${odds.wins ? `${Math.max(1, Math.round((odds.wins / odds.tries) * 100))}%` : "none"} of its quick tries from here.`;
     $("hint").textContent = done ? (tally.played > 1 ? `Every card is home. Auto has won ${tally.won} of ${tally.played}.` : "Every card is home.")
+      : quiet ? (game.moves ? `${game.moves} ${game.moves === 1 ? "move" : "moves"} so far.` : "Every suit goes home, from the ace up to the king.")
       : stuck ? "I can't see a move that gets anywhere. Undo, or try another deal."
         : goal >= 0 && move?.from === DECK ? `Heading for the ${K.face(goal)} in the stock.`
           : chance || (plan ? "This one's free." : "Thinking…");
+    $("best").hidden = !hints;
     $("best").disabled = !move || !!auto?.on;
     $("best").textContent = done ? "Done" : move ? moveText(s, move) : stuck ? "No good move" : "Thinking…";
     $("undo").disabled = !history.canUndo();
@@ -327,6 +330,7 @@
     $("draw").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.draw === s.draw)));
     $("again").checked = again;
     $("fair").checked = fair;
+    $("hints").checked = hints;
   }
 
   /* ---------- playing by hand ---------- */
@@ -359,7 +363,7 @@
 
   function sendAway() {
     const { from, n } = picked, s = game.now, tries = [];
-    if (plan && plan[0] && plan[0].from === from && plan[0].n === n) tries.push(plan[0].to);
+    if (hints && plan && plan[0] && plan[0].from === from && plan[0].n === n) tries.push(plan[0].to);
     const card = from < WASTE ? s.up[from].at(-n) : K.top(s, from);
     tries.push(HOME + K.suit(card));
     for (let k = 0; k < 7; k++) if (s.up[k].length) tries.push(k);
@@ -473,6 +477,7 @@
   $("number").addEventListener("keydown", (e) => { if (e.key === "Enter") $("number").blur(); });
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
   $("fair").addEventListener("change", (e) => { fair = e.target.checked; save(); });
+  $("hints").addEventListener("change", (e) => { hints = e.target.checked; save(); render(); });
 
   window.KlondikeApp = { get game() { return game; }, get plan() { return plan; }, get where() { return where; }, get tally() { return tally; }, start, newGame, best, auto, make };
   think();
