@@ -7,8 +7,6 @@
   const THINK = 260; // milliseconds to think about a move
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board");
-  const rate = () => window.AnimationSpeed?.rate() ?? 1;
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const newGame = (number, draw) => ({ number, now: K.deal(number, draw), moves: 0 });
 
@@ -123,13 +121,12 @@
   let counted = false;
   const nextDeal = () => { ready = performance.now() + deal(newGame(randomNumber(game.now.draw), game.now.draw)) + 250; };
   const auto = Playset.autoplay($("auto"), {
-    rate,
     step() {
       const left = ready - performance.now();
-      if (left > 0) return left * rate();
+      if (left > 0) return left * Playset.speed.rate();
       if (over()) { count(); return undefined; }
       if (!plan) return 40;
-      const time = best() * rate() + 60; // (the time it takes comes back at the speed it plays)
+      const time = best() * Playset.speed.rate() + 60; // (the time it takes comes back at the speed it plays)
       if (over()) count();
       return time;
     },
@@ -218,7 +215,7 @@
 
   /** Draw it all; returns how long the moves take to show, in milliseconds. */
   function render({ flights = null, origin = null, dealt = false } = {}) {
-    const state = game.now, animate = (flights || dealt) && !still() && !document.hidden;
+    const state = game.now, animate = (flights || dealt) && !Playset.calm() && !document.hidden;
     const stock = PLACES[DECK].getBoundingClientRect();
     const before = animate ? CARDS.map((el, c) => (origin && origin[c].width ? origin[c] : el.hidden ? stock : el.getBoundingClientRect())) : null;
     const wasBack = CARDS.map((el) => el.classList.contains("back"));
@@ -255,14 +252,14 @@
     renderText();
     if (!animate) return 0;
 
-    const zoom = boardEl.offsetWidth ? boardEl.getBoundingClientRect().width / boardEl.offsetWidth : 1;
-    const time = 240 / rate(), gap = 85 / rate();
+    const zoom = Playset.zoom(boardEl);
+    const time = 240 / Playset.speed.rate(), gap = 85 / Playset.speed.rate();
     if (dealt) {
       state.up.forEach((_, col) => [...state.down[col], ...state.up[col]].forEach((c, i) => {
         const b = CARDS[c].getBoundingClientRect();
-        moving.push(CARDS[c].animate([{ transform: `translate(${(stock.left - b.left) / zoom}px, ${(stock.top - b.top) / zoom}px)` }, { transform: "none" }], { duration: time, delay: ((i * 7 + col) * 14) / rate(), easing: "ease-out", fill: "backwards" }));
+        moving.push(CARDS[c].animate([{ transform: `translate(${(stock.left - b.left) / zoom}px, ${(stock.top - b.top) / zoom}px)` }, { transform: "none" }], { duration: time, delay: ((i * 7 + col) * 14) / Playset.speed.rate(), easing: "ease-out", fill: "backwards" }));
       }));
-      return time + (49 * 14) / rate();
+      return time + (49 * 14) / Playset.speed.rate();
     }
     const start = (at) => (at ? time * 0.6 + (at - 1) * gap : 0);
     const flown = new Set();
@@ -289,7 +286,7 @@
 
   /** Won: every card leaps off its pile and comes back. */
   function celebrate(after) {
-    if (still() || document.hidden) return;
+    if (Playset.calm() || document.hidden) return;
     const w = boardEl.offsetWidth, h = boardEl.offsetHeight;
     CARDS.forEach((el, c) => {
       const order = (12 - K.rank(c)) * 4 + K.suit(c), x = (Math.random() - 0.65) * w * 0.9, spin = (Math.random() - 0.5) * 300;
@@ -393,7 +390,7 @@
       stopMoving();
       render();
       drag.cards = CARDS.filter((_, c) => where[c].place === drag.from && where[c].n && where[c].n <= drag.n);
-      drag.zoom = boardEl.getBoundingClientRect().width / boardEl.offsetWidth;
+      drag.zoom = Playset.zoom(boardEl);
       boardEl.setPointerCapture(e.pointerId);
       dragged = true;
     }
@@ -463,7 +460,7 @@
     render();
   });
   $("restart").addEventListener("click", () => start(newGame(game.number, game.now.draw), true));
-  $("new").addEventListener("click", () => { const on = auto.on; auto.stop(); nextDeal(); if (on) auto.start(); });
+  $("new").addEventListener("click", () => auto.renew(nextDeal));
   $("draw").addEventListener("click", (e) => {
     const b = e.target.closest("[data-draw]");
     if (b && +b.dataset.draw !== game.now.draw) start(newGame(game.moves || fair ? randomNumber(+b.dataset.draw) : game.number, +b.dataset.draw), true);
